@@ -17,6 +17,38 @@ use crate::utils::errcode::{
 use crate::utils::json::{read_input, write_error, write_text};
 use crate::utils::plugin;
 use crate::utils::setting::Settings;
+use crate::utils::supplier::Supplier;
+
+const DEEPSEEK_UUID: &str = "c39f6e4d-042a-4b3e-bc8d-2a7c3336736c";
+const SILICONFLOW_UUID: &str = "c8b1acac-2b36-463b-84f7-c2170d31ab63";
+
+fn is_uuid(value: &str) -> bool {
+    value.len() == 36 && value.chars().all(|c| c.is_ascii_hexdigit() || c == '-')
+}
+
+/// 解析当前供应商插件 uuid。
+///
+/// `ai_supplier` 可能是插件 uuid，也可能是 `siliconflow_t2t:<模型配置 id>` /
+/// `deepseek` 这样的供应商代码；设置页切换模型时会同步写入
+/// `ai_supplier_plugin_uuid`，优先使用它。
+fn resolve_plugin_uuid(settings: &Settings) -> Option<String> {
+    if let Some(uuid) = settings.get("ai_supplier_plugin_uuid") {
+        let uuid = uuid.trim();
+        if is_uuid(uuid) {
+            return Some(uuid.to_string());
+        }
+    }
+    let raw = settings.get("ai_supplier")?.trim();
+    if is_uuid(raw) {
+        return Some(raw.to_string());
+    }
+    let code = raw.split(':').next().unwrap_or(raw).trim();
+    match Supplier::from_exact_code(code) {
+        Some(Supplier::Deepseek) => Some(DEEPSEEK_UUID.to_string()),
+        Some(Supplier::SiliconFlow) => Some(SILICONFLOW_UUID.to_string()),
+        None => None,
+    }
+}
 
 #[unsafe(no_mangle)]
 pub extern "C" fn chat_t2t(json_in: *const c_char, json_out: *mut c_char) -> c_int {
@@ -36,8 +68,8 @@ pub extern "C" fn chat_t2t(json_in: *const c_char, json_out: *mut c_char) -> c_i
         }
     };
 
-    let uuid = match settings.get("ai_supplier") {
-        Some(uuid) => uuid.to_string(),
+    let uuid = match resolve_plugin_uuid(&settings) {
+        Some(uuid) => uuid,
         None => {
             return write_error(
                 json_out,

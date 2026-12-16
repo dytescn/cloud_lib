@@ -9,6 +9,7 @@ use crate::utils::db::db_query;
 /// 供应商配置键（DeepSeek + SiliconFlow）。
 pub const SETTING_KEYS: &[&str] = &[
     "ai_supplier",
+    "ai_supplier_plugin_uuid",
     "deepseek_app_key",
     "deepseek_app_base_url",
     "deepseek_app_model",
