@@ -1,0 +1,16 @@
+[package]
+name = "volcengine"
+version = "0.1.0"
+edition = "2021"
+description = "Volcengine Ark Runtime API SDK for Rust"
+license = "Apache-2.0"
+
+[lib]
+name = "volcengine"
+crate-type = ["rlib"]
+
+[dependencies]
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", features = ["json"] }
