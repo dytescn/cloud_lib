@@ -1,0 +1,38 @@
+{
+  "name": "openai",
+  "uuid": "4f8c2d15-7e93-4a61-b2c8-9d3e5f6a7b10",
+  "version": "1.0.0",
+  "description": "openai api",
+  "keywords": [
+    "openai",
+    "api",
+    "gpt",
+    "responses"
+  ],
+  "author": "funxdata",
+  "type": "plugins",
+  "plugins_type": "sys_plugins",
+  "target": "common",
+  "use_ai": 0,
+  "dependencies-sys": {
+    "database": "1.0.6",
+    "info_lib": "0.1.4"
+  },
+  "platform-exports": {
+    "windows": {
+      "./target/release/openai.dll": "openai.dll",
+      "./setup.json": "setup.json"
+    },
+    "linux": {
+      "./target/release/libopenai.so": "libopenai.so",
+      "./setup.json": "setup.json"
+    },
+    "macos": {
+      "./target/release/libopenai.dylib": "libopenai.dylib",
+      "./setup.json": "setup.json"
+    }
+  },
+  "init": [
+    "./setup.json"
+  ]
+}

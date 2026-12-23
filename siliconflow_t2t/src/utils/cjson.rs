@@ -7,7 +7,7 @@ use std::os::raw::{c_char, c_int};
 use crate::utils::errcode::{self, ERR_JSON_OUT_NULL, ERR_JSON_OUT_TOO_LARGE, OK};
 
 /// 调用方分配的 JSON 输出缓冲区大小
-pub const JSON_OUT_BUF_SIZE: usize = 65536;
+pub const JSON_OUT_BUF_SIZE: usize = 1024 * 1024;
 
 /// 把 JSON 写进调用方缓冲区
 fn write_json_out(json_out: *mut c_char, value: &Value) -> c_int {

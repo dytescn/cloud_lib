@@ -1,0 +1,19 @@
+// src/utils/mod.rs
+pub mod bot;
+pub mod chat;
+pub mod cjson;
+pub mod client;
+pub mod common;
+pub mod content_generation;
+pub mod context;
+pub mod db;
+pub mod embeddings;
+pub mod errcode;
+pub mod error;
+pub mod files;
+pub mod images;
+pub mod multimodal_embeddings;
+pub mod responses;
+pub mod setting;
+pub mod stream;
+pub mod tokenization;

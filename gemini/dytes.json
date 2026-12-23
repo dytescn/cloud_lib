@@ -1,0 +1,38 @@
+{
+  "name": "gemini",
+  "uuid": "9e7a4c30-1b52-4d8f-a6c4-3f2b1d0e9a77",
+  "version": "1.0.0",
+  "description": "gemini api",
+  "keywords": [
+    "gemini",
+    "google",
+    "ai",
+    "api"
+  ],
+  "author": "funxdata",
+  "type": "plugins",
+  "plugins_type": "sys_plugins",
+  "target": "common",
+  "use_ai": 0,
+  "dependencies-sys": {
+    "database": "1.0.6",
+    "info_lib": "0.1.4"
+  },
+  "platform-exports": {
+    "windows": {
+      "./target/release/gemini.dll": "gemini.dll",
+      "./setup.json": "setup.json"
+    },
+    "linux": {
+      "./target/release/libgemini.so": "libgemini.so",
+      "./setup.json": "setup.json"
+    },
+    "macos": {
+      "./target/release/libgemini.dylib": "libgemini.dylib",
+      "./setup.json": "setup.json"
+    }
+  },
+  "init": [
+    "./setup.json"
+  ]
+}

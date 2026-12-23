@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "requests": [
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "openai_app_key",
+        "title": "应用 Key",
+        "value": "sk-你的openai-key",
+        "value_type": "secret",
+        "category": "openai_info",
+        "description": "OpenAI API Key",
+        "note": {
+          "key": "openai_info",
+          "language": "default",
+          "title": "OpenAI 配置",
+          "description": "OpenAI API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "openai_app_base_url",
+        "title": "API 地址",
+        "value": "https://api.openai.com/v1",
+        "value_type": "url",
+        "category": "openai_info",
+        "description": "OpenAI API 基础地址",
+        "note": {
+          "key": "openai_info",
+          "language": "default",
+          "title": "OpenAI 配置",
+          "description": "OpenAI API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "openai_app_model",
+        "title": "默认模型",
+        "value": "gpt-4.1-mini",
+        "value_type": "string",
+        "category": "openai_info",
+        "description": "gpt-4.1-mini / gpt-4o 等",
+        "note": {
+          "key": "openai_info",
+          "language": "default",
+          "title": "OpenAI 配置",
+          "description": "OpenAI API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "openai_app_max_tokens",
+        "title": "最大 Tokens",
+        "value": "4096",
+        "value_type": "number",
+        "category": "openai_info",
+        "description": "单次请求最大 token 数",
+        "note": {
+          "key": "openai_info",
+          "language": "default",
+          "title": "OpenAI 配置",
+          "description": "OpenAI API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "openai_app_temperature",
+        "title": "温度",
+        "value": "0.7",
+        "value_type": "number",
+        "category": "openai_info",
+        "description": "采样温度 [0.0 ~ 2.0]",
+        "note": {
+          "key": "openai_info",
+          "language": "default",
+          "title": "OpenAI 配置",
+          "description": "OpenAI API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "openai_app_system_prompt",
+        "title": "System 提示词",
+        "value": "你是一个乐于助人的中文 AI 助手。",
+        "value_type": "string",
+        "category": "openai_info",
+        "description": "首条 system 消息",
+        "note": {
+          "key": "openai_info",
+          "language": "default",
+          "title": "OpenAI 配置",
+          "description": "OpenAI API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "openai_app_key",
+        "note": {
+          "key": "openai_info",
+          "language": "en",
+          "title": "OpenAI Info",
+          "description": "OpenAI API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "openai_app_base_url",
+        "note": {
+          "key": "openai_info",
+          "language": "en",
+          "title": "OpenAI Info",
+          "description": "OpenAI API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "openai_app_model",
+        "note": {
+          "key": "openai_info",
+          "language": "en",
+          "title": "OpenAI Info",
+          "description": "OpenAI API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "openai_app_max_tokens",
+        "note": {
+          "key": "openai_info",
+          "language": "en",
+          "title": "OpenAI Info",
+          "description": "OpenAI API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "openai_app_temperature",
+        "note": {
+          "key": "openai_info",
+          "language": "en",
+          "title": "OpenAI Info",
+          "description": "OpenAI API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "openai_app_system_prompt",
+        "note": {
+          "key": "openai_info",
+          "language": "en",
+          "title": "OpenAI Info",
+          "description": "OpenAI API settings"
+        }
+      }
+    }
+  ]
+}

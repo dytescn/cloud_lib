@@ -89,7 +89,7 @@ FFI-Symbol: chat
 | `500103` | 上游响应解析失败 |
 | `500104` | 上游返回空内容 |
 | `500900` | `json_out` 为空 |
-| `500901` | 响应超过 64 KiB |
+| `500901` | 响应超过 1 MiB |
 
 ## 构建与测试
 
@@ -97,6 +97,8 @@ FFI-Symbol: chat
 cargo build --release
 cargo test
 ```
+
+HTTP 调用复用全局 `ureq::Agent`（keep-alive 连接池），并对 429/5xx 与网络错误自动重试（支持 `Retry-After` 响应头，默认重试 2 次）。
 
 发布产物见 `dytes.json` 的 `platform-exports`；真实调用需要配置
 `silicon_app_key` 并启动 cyctron。

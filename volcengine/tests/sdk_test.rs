@@ -6,15 +6,15 @@ use std::time::Duration;
 
 use base64::Engine;
 use serde_json::json;
-use volcengine::chat::ChatMessageContentPart;
+use volcengine::utils::chat::ChatMessageContentPart;
 use volcengine::files::{UploadFileRequest, PURPOSE_USER_DATA};
 use volcengine::images::ImagesStreamResponse;
 use volcengine::multimodal_embeddings::{MultiModalEmbeddingRequest, MultimodalEmbeddingInput};
 use volcengine::{
     ChatCompletionRequest, ChatCompletionStream, Client, ClientConfig, EmbeddingRequest,
-    EmbeddingResponse, Error, FunctionDefinition, GenerateImagesRequest, MessageContent,
-    ResponsesInput, ResponsesInputItem, ResponsesRequest, ResponsesStream, Thinking, Tool,
-    ToolChoice,
+    EmbeddingResponse, Error, FunctionDefinition, GenerateImagesRequest, McpRequireApproval,
+    McpTool, McpToolApprovalFilter, McpToolChoice, MessageContent, RequestOptions, ResponsesInput,
+    ResponsesInputItem, ResponsesRequest, ResponsesStream, Thinking, Tool, ToolChoice,
 };
 
 fn find_subsequence(haystack: &[u8], needle: &[u8]) -> Option<usize> {
@@ -604,4 +604,151 @@ fn invalid_requests_are_rejected_locally() {
         Error::InvalidRequest(msg) => assert!(msg.contains("input")),
         other => panic!("unexpected error: {other:?}"),
     }
+}
+
+#[test]
+fn mcp_tool_and_approval_serialization() {
+    let tool = McpTool::new("deepwiki", "https://mcp.deepwiki.com/mcp")
+        .server_description("test desc")
+        .allowed_tool_names(vec!["read_file", "list_dir"])
+        .header("X-Test", "1")
+        .require_approval_never();
+    let value = serde_json::to_value(&tool).unwrap();
+    assert_eq!(value["type"], "mcp");
+    assert_eq!(value["server_label"], "deepwiki");
+    assert_eq!(value["server_url"], "https://mcp.deepwiki.com/mcp");
+    assert_eq!(value["server_description"], "test desc");
+    assert_eq!(value["allowed_tools"][0], "read_file");
+    assert_eq!(value["headers"]["X-Test"], "1");
+    assert_eq!(value["require_approval"], "never");
+
+    let filtered = McpTool::new("x", "https://example.com/mcp")
+        .allowed_tools_filter(vec!["read_file"])
+        .require_approval(McpRequireApproval::filter(
+            McpToolApprovalFilter::new()
+                .always(vec!["write_file"])
+                .never(vec!["read_file"]),
+        ));
+    let value = serde_json::to_value(filtered).unwrap();
+    assert_eq!(value["allowed_tools"]["tool_names"][0], "read_file");
+    assert_eq!(
+        value["require_approval"]["always"]["tool_names"][0],
+        "write_file"
+    );
+    assert_eq!(
+        value["require_approval"]["never"]["tool_names"][0],
+        "read_file"
+    );
+
+    let item = ResponsesInputItem::mcp_approval_response_with_reason("req_1", true, "ok");
+    let value = serde_json::to_value(item).unwrap();
+    assert_eq!(value["type"], "mcp_approval_response");
+    assert_eq!(value["approval_request_id"], "req_1");
+    assert_eq!(value["approve"], true);
+    assert_eq!(value["reason"], "ok");
+
+    let choice = McpToolChoice::new("deepwiki").with_name("read_file");
+    let value = serde_json::to_value(choice).unwrap();
+    assert_eq!(value["type"], "mcp");
+    assert_eq!(value["server_label"], "deepwiki");
+    assert_eq!(value["name"], "read_file");
+
+    let req = ResponsesRequest::new(
+        "m",
+        ResponsesInput::Items(vec![ResponsesInputItem::user_text("hello")]),
+    )
+    .mcp_tool(tool)
+    .mcp_tool_choice(McpToolChoice::new("deepwiki"));
+    let value = serde_json::to_value(req).unwrap();
+    assert_eq!(value["tools"][0]["type"], "mcp");
+    assert_eq!(value["tool_choice"]["server_label"], "deepwiki");
+}
+
+#[test]
+fn mcp_responses_mock_and_stream_events() {
+    let resp_body = r#"{
+      "id": "resp_mcp",
+      "object": "response",
+      "status": "completed",
+      "output": [
+        {
+          "type": "message",
+          "role": "assistant",
+          "content": [{ "type": "output_text", "text": "需要审批" }]
+        },
+        {
+          "type": "mcp_approval_request",
+          "id": "req_1",
+          "server_label": "deepwiki",
+          "name": "read_file",
+          "arguments": "{\"path\":\"README.md\"}"
+        }
+      ]
+    }"#;
+    let (base_url, rx) = spawn_server(vec![(200, "application/json", resp_body.to_string())]);
+    let client = client_for(&base_url, 0);
+    let options = RequestOptions::new().mcp_beta();
+    let tool =
+        McpTool::new("deepwiki", "https://mcp.deepwiki.com/mcp").server_description("test desc");
+    let req = ResponsesRequest::new(
+        "doubao-seed-1-6",
+        ResponsesInput::Items(vec![ResponsesInputItem::user_text(
+            "查一下 mark3labs/mcp-go 这个仓库的结构",
+        )]),
+    )
+    .mcp_tool(tool);
+
+    let resp = client.create_responses_with(&req, &options).unwrap();
+    assert_eq!(resp.mcp_approval_request_id().as_deref(), Some("req_1"));
+    let approval = resp.mcp_approval_request().unwrap();
+    assert_eq!(approval.server_label, "deepwiki");
+    assert_eq!(approval.name, "read_file");
+    assert!(approval.arguments.contains("README.md"));
+
+    let (headers, body) = rx.recv().unwrap();
+    assert!(headers.contains("ark-beta-mcp: true"));
+    let sent: serde_json::Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(sent["tools"][0]["type"], "mcp");
+    assert_eq!(
+        sent["tools"][0]["server_url"],
+        "https://mcp.deepwiki.com/mcp"
+    );
+
+    let raw = r#"event: response.mcp_list_tools.in_progress
+data: {"type":"response.mcp_list_tools.in_progress","sequence_number":1}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","item":{"type":"mcp_approval_request","id":"req_2","server_label":"deepwiki","name":"read_file","arguments":"{}"}}
+
+event: response_mcp_approval_request
+data: {"type":"response_mcp_approval_request","function_mcp_approval_request":{"type":"mcp_approval_request","id":"req_3","server_label":"deepwiki","name":"write_file","arguments":"{}"}}
+
+event: response.mcp_call_arguments.delta
+data: {"type":"response.mcp_call_arguments.delta","delta":"{\"path\":"}
+
+event: response.mcp_call.completed
+data: {"type":"response.mcp_call.completed"}
+
+event: response.mcp_list_tools.completed
+data: {"type":"response.mcp_list_tools.completed"}
+"#;
+    let mut stream = ResponsesStream::from_reader(Cursor::new(raw.as_bytes().to_vec()));
+    let mut events = Vec::new();
+    while let Some(event) = stream.recv().unwrap() {
+        events.push(event);
+    }
+    assert!(events[0].is_mcp_list_tools_in_progress());
+    assert!(events[1].is_output_item_done());
+    assert_eq!(
+        events[1].mcp_approval_request().unwrap().id().as_deref(),
+        Some("req_2")
+    );
+    assert!(events[2].is_mcp_approval_request());
+    let approval_event = events[2].mcp_approval_request().unwrap();
+    assert_eq!(approval_event.id().as_deref(), Some("req_3"));
+    assert_eq!(approval_event.name, "write_file");
+    assert!(events[3].is_mcp_call_arguments_delta());
+    assert_eq!(events[3].delta.as_deref(), Some("{\"path\":"));
+    assert!(events[4].is_mcp_call_completed());
+    assert!(events[5].is_mcp_list_tools_completed());
 }

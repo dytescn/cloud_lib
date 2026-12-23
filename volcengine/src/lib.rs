@@ -1,4 +1,4 @@
-//! Volcengine Ark Runtime Rust SDK.
+//! Volcengine Ark Runtime Rust SDK & FFI plugin.
 //!
 //! 基于 `volcengine-go-sdk/service/arkruntime` 的接口与数据模型实现，采用同步
 //! `ureq` HTTP 客户端，覆盖方舟平台常用 API：
@@ -14,40 +14,39 @@
 //! - 内容生成任务（视频等异步任务）
 //! - Bot Chat Completions
 //!
+//! 模块划分：
+//! - [`chat`]：对外 C ABI FFI 入口（`post_chat`）；
+//! - [`utils`]：SDK 客户端与配置读取、JSON 辅助、错误码。
+//!
 //! 默认 Base URL 为 `https://ark.cn-beijing.volces.com/api/v3`。
 
-pub mod bot;
 pub mod chat;
-pub mod client;
-pub mod common;
-pub mod content_generation;
-pub mod context;
-pub mod embeddings;
-pub mod error;
-pub mod files;
-pub mod images;
-pub mod multimodal_embeddings;
-pub mod responses;
-pub mod stream;
-pub mod tokenization;
+pub mod utils;
 
-pub use client::{Client, ClientConfig, RequestOptions};
-pub use error::{ApiError, Error, RequestError};
+pub use utils::{
+    bot, client, common, content_generation, context, embeddings, error, files, images,
+    multimodal_embeddings, responses, stream, tokenization,
+};
 
-pub use chat::{
+pub use utils::client::{Client, ClientConfig, RequestOptions};
+pub use utils::error::{ApiError, Error, RequestError};
+
+pub use utils::chat::{
     ChatCompletionChoice, ChatCompletionRequest, ChatCompletionResponse, ChatCompletionStream,
     ChatCompletionStreamChoice, ChatCompletionStreamResponse, ChatMessage, ChatMessageContent,
     ChatMessageContentPart, FunctionCall, FunctionDefinition, MessageContent, ResponseFormat,
     StreamOptions, Tool, ToolCall, ToolChoice,
 };
-pub use common::{CompletionTokensDetails, PromptTokensDetail, Thinking, Usage};
-pub use embeddings::{Embedding, EmbeddingInput, EmbeddingRequest, EmbeddingResponse};
-pub use images::{
+pub use utils::common::{CompletionTokensDetails, PromptTokensDetail, Thinking, Usage};
+pub use utils::embeddings::{Embedding, EmbeddingInput, EmbeddingRequest, EmbeddingResponse};
+pub use utils::images::{
     GenerateImagesRequest, GenerateImagesUsage, Image, ImageGenerationStream, ImagesResponse,
     ImagesStreamResponse,
 };
-pub use responses::{
-    ListInputItemsRequest, ListInputItemsResponse, OutputContentItem, OutputItem, ResponseEvent,
+pub use utils::responses::{
+    ListInputItemsRequest, ListInputItemsResponse, McpAllowedTools, McpAllowedToolsFilter,
+    McpApprovalRequest, McpApprovalResponse, McpRequireApproval, McpTool, McpToolApprovalFilter,
+    McpToolApprovalFilterItem, McpToolChoice, OutputContentItem, OutputItem, ResponseEvent,
     ResponseObject, ResponsesInput, ResponsesInputItem, ResponsesRequest, ResponsesStream,
     ResponsesUsage,
 };

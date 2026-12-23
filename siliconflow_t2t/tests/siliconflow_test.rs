@@ -103,3 +103,128 @@ fn test_parse_chat_response_empty_text_fails() {
 
     assert!(parse_chat_response(body).is_err());
 }
+
+// ============ HTTP 重试与连接复用（本地 mock server） ============
+
+use siliconflow_t2t::utils::siliconflow::{
+    siliconflow_chat_with_retry_times, ChatParams, Message, Thinking,
+};
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
+fn read_http_request(stream: &mut TcpStream) -> (String, String) {
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    let mut buf = Vec::new();
+    let mut tmp = [0u8; 4096];
+    loop {
+        let n = match stream.read(&mut tmp) {
+            Ok(0) => break,
+            Ok(n) => n,
+            Err(_) => break,
+        };
+        buf.extend_from_slice(&tmp[..n]);
+        if let Some(pos) = buf.windows(4).position(|window| window == b"\r\n\r\n") {
+            let headers = String::from_utf8_lossy(&buf[..pos]).to_string();
+            let content_len = headers
+                .lines()
+                .find_map(|line| {
+                    line.to_ascii_lowercase()
+                        .strip_prefix("content-length:")
+                        .and_then(|v| v.trim().parse::<usize>().ok())
+                })
+                .unwrap_or(0);
+            while buf.len() < pos + 4 + content_len {
+                let n = match stream.read(&mut tmp) {
+                    Ok(0) => break,
+                    Ok(n) => n,
+                    Err(_) => break,
+                };
+                buf.extend_from_slice(&tmp[..n]);
+            }
+            let body = String::from_utf8_lossy(&buf[pos + 4..]).to_string();
+            return (headers, body);
+        }
+    }
+    (String::new(), String::new())
+}
+
+fn spawn_keepalive_server(
+    responses: Vec<(u16, String)>,
+) -> (String, mpsc::Receiver<(String, String)>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let (tx, rx) = mpsc::channel();
+    thread::spawn(move || {
+        // 只接受一个连接：若客户端没有复用连接，第二个请求会超时失败。
+        let (mut stream, _) = listener.accept().unwrap();
+        for (status, body) in responses {
+            let req = read_http_request(&mut stream);
+            if req.0.is_empty() {
+                break;
+            }
+            tx.send(req).ok();
+            let resp = format!(
+                "HTTP/1.1 {status} X\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: keep-alive\r\nRetry-After: 0\r\n\r\n{}",
+                body.as_bytes().len(),
+                body
+            );
+            if stream.write_all(resp.as_bytes()).is_err() {
+                break;
+            }
+            let _ = stream.flush();
+        }
+    });
+    (format!("http://{addr}"), rx)
+}
+
+const CHAT_BODY: &str =
+    r#"{"id":"msg_1","model":"deepseek-ai/DeepSeek-V4-Flash","content":[{"type":"text","text":"你好"}],"stop_reason":"end_turn"}"#;
+
+fn sample_params() -> ChatParams {
+    ChatParams {
+        model: "deepseek-ai/DeepSeek-V4-Flash".to_string(),
+        messages: vec![Message::user("hi")],
+        max_tokens: 16,
+        temperature: 0.0,
+        top_p: 1.0,
+        top_k: 1,
+        stream: false,
+        thinking: Thinking {
+            kind: "disabled".to_string(),
+        },
+    }
+}
+
+#[test]
+fn test_siliconflow_chat_retries_and_reuses_connection() -> Result<()> {
+    let (base_url, rx) = spawn_keepalive_server(vec![
+        (503, r#"{"error":"unavailable"}"#.to_string()),
+        (200, CHAT_BODY.to_string()),
+        (200, CHAT_BODY.to_string()),
+    ]);
+    let params = sample_params();
+    let result = siliconflow_chat_with_retry_times("k", &base_url, &params, 1)?;
+    assert_eq!(result.content, "你好");
+    let (headers, _) = rx.recv().unwrap();
+    assert!(headers.starts_with("POST /messages HTTP/1.1"));
+    assert!(headers.contains("Authorization: Bearer k"));
+    // 第二次调用应复用同一个 keep-alive 连接。
+    let result = siliconflow_chat("k", &base_url, &params)?;
+    assert_eq!(result.content, "你好");
+    Ok(())
+}
+
+#[test]
+fn test_siliconflow_chat_does_not_retry_4xx() {
+    let (base_url, rx) = spawn_keepalive_server(vec![(400, r#"{"error":"bad"}"#.to_string())]);
+    let params = sample_params();
+    let err = siliconflow_chat_with_retry_times("k", &base_url, &params, 2).unwrap_err();
+    assert!(format!("{err:#}").contains("状态码: 400"));
+    let (headers, _) = rx.recv().unwrap();
+    assert!(headers.starts_with("POST /messages HTTP/1.1"));
+}

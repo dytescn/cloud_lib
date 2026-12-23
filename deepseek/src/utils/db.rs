@@ -17,7 +17,7 @@ const DB_SO_PATH: &str = "./libary/database.so";
 const DB_NAME: &str = "info";
 
 /// 输出缓冲区大小
-const OUT_BUF_SIZE: usize = 65536;
+const OUT_BUF_SIZE: usize = 1024 * 1024;
 
 type PostDbQueryFn = unsafe extern "C" fn(*const c_char, *mut c_char) -> c_int;
 

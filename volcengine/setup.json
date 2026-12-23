@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "requests": [
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "volcengine_app_key",
+        "title": "应用 Key",
+        "value": "sk-你的ark-key",
+        "value_type": "secret",
+        "category": "volcengine_info",
+        "description": "火山引擎方舟 API Key",
+        "note": {
+          "key": "volcengine_info",
+          "language": "default",
+          "title": "火山引擎配置",
+          "description": "火山引擎方舟 API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "volcengine_app_base_url",
+        "title": "API 地址",
+        "value": "https://ark.cn-beijing.volces.com/api/v3",
+        "value_type": "url",
+        "category": "volcengine_info",
+        "description": "火山引擎方舟 API 基础地址",
+        "note": {
+          "key": "volcengine_info",
+          "language": "default",
+          "title": "火山引擎配置",
+          "description": "火山引擎方舟 API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "volcengine_app_model",
+        "title": "默认模型",
+        "value": "doubao-seed-1-6",
+        "value_type": "string",
+        "category": "volcengine_info",
+        "description": "方舟推理接入点 / 模型 ID",
+        "note": {
+          "key": "volcengine_info",
+          "language": "default",
+          "title": "火山引擎配置",
+          "description": "火山引擎方舟 API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "volcengine_app_max_tokens",
+        "title": "最大 Tokens",
+        "value": "4096",
+        "value_type": "number",
+        "category": "volcengine_info",
+        "description": "单次请求最大 token 数",
+        "note": {
+          "key": "volcengine_info",
+          "language": "default",
+          "title": "火山引擎配置",
+          "description": "火山引擎方舟 API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "volcengine_app_temperature",
+        "title": "温度",
+        "value": "0.7",
+        "value_type": "number",
+        "category": "volcengine_info",
+        "description": "采样温度 [0.0 ~ 2.0]",
+        "note": {
+          "key": "volcengine_info",
+          "language": "default",
+          "title": "火山引擎配置",
+          "description": "火山引擎方舟 API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "volcengine_app_system_prompt",
+        "title": "System 提示词",
+        "value": "你是一个乐于助人的中文 AI 助手。",
+        "value_type": "string",
+        "category": "volcengine_info",
+        "description": "首条 system 消息",
+        "note": {
+          "key": "volcengine_info",
+          "language": "default",
+          "title": "火山引擎配置",
+          "description": "火山引擎方舟 API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "volcengine_app_thinking",
+        "title": "思考模式",
+        "value": "disabled",
+        "value_type": "enum",
+        "category": "volcengine_info",
+        "description": "enabled / disabled / auto",
+        "note": {
+          "key": "volcengine_info",
+          "language": "default",
+          "title": "火山引擎配置",
+          "description": "火山引擎方舟 API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "volcengine_app_key",
+        "note": {
+          "key": "volcengine_info",
+          "language": "en",
+          "title": "Volcengine Info",
+          "description": "Volcengine Ark API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "volcengine_app_base_url",
+        "note": {
+          "key": "volcengine_info",
+          "language": "en",
+          "title": "Volcengine Info",
+          "description": "Volcengine Ark API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "volcengine_app_model",
+        "note": {
+          "key": "volcengine_info",
+          "language": "en",
+          "title": "Volcengine Info",
+          "description": "Volcengine Ark API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "volcengine_app_max_tokens",
+        "note": {
+          "key": "volcengine_info",
+          "language": "en",
+          "title": "Volcengine Info",
+          "description": "Volcengine Ark API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "volcengine_app_temperature",
+        "note": {
+          "key": "volcengine_info",
+          "language": "en",
+          "title": "Volcengine Info",
+          "description": "Volcengine Ark API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "volcengine_app_system_prompt",
+        "note": {
+          "key": "volcengine_info",
+          "language": "en",
+          "title": "Volcengine Info",
+          "description": "Volcengine Ark API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "volcengine_app_thinking",
+        "note": {
+          "key": "volcengine_info",
+          "language": "en",
+          "title": "Volcengine Info",
+          "description": "Volcengine Ark API settings"
+        }
+      }
+    }
+  ]
+}

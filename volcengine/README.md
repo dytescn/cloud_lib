@@ -5,9 +5,10 @@
 - 同步 HTTP（`ureq`），无 tokio 依赖
 - API Key 鉴权（`Authorization: Bearer <ARK_API_KEY>`）
 - 默认 Base URL：`https://ark.cn-beijing.volces.com/api/v3`
-- 自动重试 429/5xx/网络错误，指数退避
+- 自动重试 429/5xx/网络错误，指数退避（解析 `Retry-After` / `retry-after-ms`）
 - SSE 流式支持：Chat Completions、Responses、Images、Bot
 - 错误结构化：`Error::Api(ApiError)` / `Error::Request(RequestError)`
+- 同时编译为插件 `cdylib`：`src/chat/ffi.rs` 导出 `post_chat`，`src/utils/` 封装 SDK 与配置读取
 
 ## 覆盖的 API
 
@@ -175,6 +176,64 @@ fn main() -> Result<(), volcengine::Error> {
 }
 ```
 
+### Responses MCP
+
+SDK 提供 MCP 工具定义、审批响应以及流式事件辅助方法。调用时需要通过 `RequestOptions::mcp_beta()` 添加 `ark-beta-mcp: true` 请求头。
+
+```rust
+use volcengine::{
+    Client, McpRequireApproval, McpTool, McpToolApprovalFilter, RequestOptions,
+    ResponsesInput, ResponsesInputItem, ResponsesRequest,
+};
+
+fn main() -> Result<(), volcengine::Error> {
+    let client = Client::from_env()?;
+    let options = RequestOptions::new().mcp_beta();
+
+    let tool = McpTool::new("deepwiki", "https://mcp.deepwiki.com/mcp")
+        .server_description("test desc")
+        .allowed_tool_names(vec!["read_file", "list_dir"])
+        // 或使用 require_approval_never() / 过滤策略：
+        .require_approval(McpRequireApproval::filter(
+            McpToolApprovalFilter::new()
+                .always(vec!["write_file"])
+                .never(vec!["read_file"]),
+        ));
+
+    let req = ResponsesRequest::new(
+        "doubao-seed-1-6",
+        ResponsesInput::Items(vec![ResponsesInputItem::user_text(
+            "查一下 mark3labs/mcp-go 这个仓库的结构",
+        )]),
+    )
+    .mcp_tool(tool.clone());
+
+    let resp = client.create_responses_with(&req, &options)?;
+    if let Some(approval) = resp.mcp_approval_request() {
+        if let Some(id) = approval.id() {
+            let next = ResponsesRequest::new(
+                "doubao-seed-1-6",
+                ResponsesInput::Items(vec![ResponsesInputItem::mcp_approval_response(id, true)]),
+            )
+            .mcp_tool(tool)
+            .previous_response_id(resp.id.clone());
+            let resp2 = client.create_responses_with(&next, &options)?;
+            println!("{}", resp2.output_text());
+        }
+    }
+    Ok(())
+}
+```
+
+MCP 相关辅助入口：
+
+- `McpTool::new(label, url)` / `server_description` / `allowed_tools` / `allowed_tool_names` / `allowed_tools_filter` / `header` / `require_approval` / `require_approval_always` / `require_approval_never`
+- `McpRequireApproval::always()` / `never()` / `filter(...)`，以及 `McpToolApprovalFilter`
+- `McpToolChoice::new(server_label).with_name(...)` + `ResponsesRequest::mcp_tool_choice`
+- `ResponsesInputItem::mcp_approval_response(id, approve)` / `mcp_approval_response_with_reason(...)`
+- `ResponseObject::mcp_approval_request()` / `mcp_approval_request_id()`
+- `ResponseEvent::is_mcp_*` / `mcp_approval_request()`
+
 ### Responses
 
 ```rust
@@ -249,6 +308,67 @@ let client = Client::with_config(
 - 当前实现采用 API Key 鉴权；AK/SK（IAM）自动换取 STS Token 的流程未包含。
 - `Responses` 请求/响应使用常用字段 + `extra` 透传，未逐一移植 Go SDK 中全部 protobuf 生成类型；`file://` 本地文件自动上传预处理未实现，建议先通过 `upload_file` 获取 `file_id` 再传入。
 - `Embeddings` / 多模态 `multi_embedding` 的压缩 payload 保留原 JSON 值，建议使用 float/base64 格式。
+
+## FFI 插件（post_chat）
+
+本库同时作为云库插件使用，通过 cyctron 暴露 `post_chat`：
+
+```http
+POST http://127.0.0.1:44944/libvolcengine
+Content-Type: application/libary
+FFI-Symbol: chat
+```
+
+| 项 | 内容 |
+| --- | --- |
+| 端点 | `/libvolcengine` |
+| 入口 | `post_chat`（`src/chat/ffi.rs`） |
+| 配置前缀 | `volcengine_app_*` |
+| 目录 | `src/chat/` FFI、`src/utils/` SDK 与 `setting/cjson/db/errcode` |
+
+### 配置
+
+`setup.json` 通过 `info_lib` 写入以下 `setting` key（全部必填，缺失返回 `500202`）：
+
+| key | 说明 | 默认值 |
+| --- | --- | --- |
+| `volcengine_app_key` | API Key | 占位符，必须替换 |
+| `volcengine_app_base_url` | API 基础地址 | `https://ark.cn-beijing.volces.com/api/v3` |
+| `volcengine_app_model` | 默认模型 | `doubao-seed-1-6` |
+| `volcengine_app_max_tokens` | 单次最大 token | `4096` |
+| `volcengine_app_temperature` | 采样温度 | `0.7` |
+| `volcengine_app_system_prompt` | system 提示词 | `你是一个乐于助人的中文 AI 助手。` |
+| `volcengine_app_thinking` | 思考模式 | `disabled`（`enabled` / `disabled` / `auto`） |
+
+### 请求
+
+输入兼容纯文本 prompt 或 JSON 对象：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `prompt` | string | 单轮输入；`messages` 为空时作为 user 消息 |
+| `messages` | array | 多轮消息 `{role, content}`；非空时优先于 `prompt` |
+| `system` | string | 请求级 system；优先级：messages 中已有 system > 请求 system > setting |
+| `model` | string | 覆盖 setting 中的默认模型 / 推理接入点 |
+| `max_tokens` / `temperature` | number | 覆盖 setting |
+| `thinking` | object / string | `{ "type": "enabled" \| "disabled" \| "auto" }` |
+| `reasoning_effort` | string | 推理强度（透传给 Chat Completions） |
+
+### 响应
+
+- 成功：`json_out` 写入模型回复文本，返回 `0`；
+- 失败：`json_out` 写入 `{code,msg,data}` 错误 JSON，返回值即业务错误码。
+
+| 码 | 含义 |
+| --- | --- |
+| `400102` | `prompt` / `messages` 没有有效内容 |
+| `500101` | 请求失败（网络/传输错误） |
+| `500102` | 上游 API 返回错误 |
+| `500103` | 上游响应解析失败 |
+| `500104` | 上游返回空内容 |
+| `500202` | 配置读取失败 |
+| `500900` | `json_out` 为空 |
+| `500901` | 响应超过 1 MiB |
 
 ## 测试
 

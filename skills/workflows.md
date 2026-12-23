@@ -6,7 +6,10 @@
 | --- | --- | --- |
 | `chat_t2t/` | `.github/workflows/chat_t2t.yml` | `chat_t2t-v*` |
 | `deepseek/` | `.github/workflows/deepseek.yml` | `deepseek-v*` |
+| `gemini/` | `.github/workflows/gemini.yml` | `gemini-v*` |
+| `openai/` | `.github/workflows/openai.yml` | `openai-v*` |
 | `siliconflow_t2t/` | `.github/workflows/siliconflow_t2t.yml` | `siliconflow_t2t-v*` |
+| `volcengine/` | `.github/workflows/volcengine.yml` | `volcengine-v*` |
 
 ## 1. 文件命名
 

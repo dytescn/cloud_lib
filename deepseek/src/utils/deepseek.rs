@@ -136,8 +136,63 @@ pub fn parse_chat_response(body: &str) -> Result<ChatResult> {
 
 // ============ 调用 ============
 
+/// 默认重试次数（仅对 429/5xx 与传输错误生效）。
+pub const DEFAULT_RETRY_TIMES: usize = 2;
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
+
+/// 复用的 HTTP 客户端：`ureq::Agent` 内部维护 keep-alive 连接池。
+fn http_agent() -> &'static ureq::Agent {
+    static AGENT: std::sync::OnceLock<ureq::Agent> = std::sync::OnceLock::new();
+    AGENT.get_or_init(|| {
+        ureq::AgentBuilder::new()
+            .timeout_connect(Duration::from_secs(30))
+            .timeout_read(REQUEST_TIMEOUT)
+            .timeout_write(REQUEST_TIMEOUT)
+            .build()
+    })
+}
+
+fn is_retryable_status(status: u16) -> bool {
+    status == 408 || status == 429 || status >= 500
+}
+
+/// 解析 `Retry-After`（秒，支持小数）与 `retry-after-ms`，上限 30s。
+fn parse_retry_after(response: &ureq::Response) -> Option<Duration> {
+    let header = |name: &str| {
+        response
+            .header(name)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+    };
+    if let Some(ms) = header("retry-after-ms").and_then(|value| value.parse::<f64>().ok()) {
+        if ms.is_finite() && ms >= 0.0 {
+            return Some(Duration::from_millis(ms.min(30_000.0) as u64));
+        }
+    }
+    if let Some(secs) = header("retry-after").and_then(|value| value.parse::<f64>().ok()) {
+        if secs.is_finite() && secs >= 0.0 {
+            return Some(Duration::from_secs_f64(secs.min(30.0)));
+        }
+    }
+    None
+}
+
+fn retry_backoff(attempt: usize) -> Duration {
+    Duration::from_millis((500u64 << attempt.min(4)).min(8_000))
+}
+
 /// 调用 DeepSeek Chat API（Anthropic 兼容格式）
 pub fn deepseek_chat(api_key: &str, base_url: &str, params: &ChatParams) -> Result<ChatResult> {
+    deepseek_chat_with_retry_times(api_key, base_url, params, DEFAULT_RETRY_TIMES)
+}
+
+/// 调用 DeepSeek Chat API，并指定可重试次数。
+pub fn deepseek_chat_with_retry_times(
+    api_key: &str,
+    base_url: &str,
+    params: &ChatParams,
+    retry_times: usize,
+) -> Result<ChatResult> {
     if api_key.is_empty() {
         bail!("api_key 为空");
     }
@@ -174,22 +229,40 @@ pub fn deepseek_chat(api_key: &str, base_url: &str, params: &ChatParams) -> Resu
         }
     }
 
-    // ============ 发送请求 ============
-    let resp = ureq::post(&api_url)
-        .set("x-api-key", api_key)
-        .set("anthropic-version", "2023-06-01")
-        .set("Content-Type", "application/json")
-        .timeout(Duration::from_secs(120))
-        .send_json(&request_body);
+    let payload = serde_json::to_vec(&request_body).context("请求体序列化失败")?;
+    let agent = http_agent();
 
-    let response = match resp {
-        Ok(r) => r,
-        Err(ureq::Error::Status(code, r)) => {
-            let body = r.into_string().unwrap_or_default();
-            bail!("API 请求失败\n状态码: {}\n响应: {}", code, body);
-        }
-        Err(e) => {
-            bail!("API 请求发送失败: {}", e);
+    // ============ 发送请求（复用连接 + 重试） ============
+    let mut attempt = 0usize;
+    let response = loop {
+        let result = agent
+            .post(&api_url)
+            .set("x-api-key", api_key)
+            .set("anthropic-version", "2023-06-01")
+            .set("Content-Type", "application/json")
+            .send_bytes(&payload);
+        match result {
+            Ok(r) => break r,
+            Err(ureq::Error::Status(code, r)) => {
+                let retry_after = parse_retry_after(&r);
+                let retryable = is_retryable_status(code);
+                let body = r.into_string().unwrap_or_default();
+                if retryable && attempt < retry_times {
+                    std::thread::sleep(retry_after.unwrap_or_else(|| retry_backoff(attempt)));
+                    attempt += 1;
+                    continue;
+                }
+                bail!("API 请求失败\n状态码: {}\n响应: {}", code, body);
+            }
+            Err(ureq::Error::Transport(transport)) => {
+                let retryable = transport.kind() != ureq::ErrorKind::InvalidUrl;
+                if retryable && attempt < retry_times {
+                    std::thread::sleep(retry_backoff(attempt));
+                    attempt += 1;
+                    continue;
+                }
+                bail!("API 请求发送失败: {}", transport);
+            }
         }
     };
 

@@ -1,0 +1,37 @@
+{
+  "name": "volcengine",
+  "uuid": "70ffc310-9add-4ad7-a409-eaccbfaa692e",
+  "version": "1.0.0",
+  "description": "volcengine api",
+  "keywords": [
+    "volcengine",
+    "ark",
+    "api"
+  ],
+  "author": "funxdata",
+  "type": "plugins",
+  "plugins_type": "sys_plugins",
+  "target": "common",
+  "use_ai": 0,
+  "dependencies-sys": {
+    "database": "1.0.6",
+    "info_lib": "0.1.4"
+  },
+  "platform-exports": {
+    "windows": {
+      "./target/release/volcengine.dll": "volcengine.dll",
+      "./setup.json": "setup.json"
+    },
+    "linux": {
+      "./target/release/libvolcengine.so": "libvolcengine.so",
+      "./setup.json": "setup.json"
+    },
+    "macos": {
+      "./target/release/libvolcengine.dylib": "libvolcengine.dylib",
+      "./setup.json": "setup.json"
+    }
+  },
+  "init": [
+    "./setup.json"
+  ]
+}

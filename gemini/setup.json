@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "requests": [
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "gemini_app_key",
+        "title": "应用 Key",
+        "value": "sk-你的gemini-key",
+        "value_type": "secret",
+        "category": "gemini_info",
+        "description": "Google Gemini API Key",
+        "note": {
+          "key": "gemini_info",
+          "language": "default",
+          "title": "Gemini 配置",
+          "description": "Gemini API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "gemini_app_base_url",
+        "title": "API 地址",
+        "value": "https://generativelanguage.googleapis.com/v1beta",
+        "value_type": "url",
+        "category": "gemini_info",
+        "description": "Gemini API 基础地址",
+        "note": {
+          "key": "gemini_info",
+          "language": "default",
+          "title": "Gemini 配置",
+          "description": "Gemini API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "gemini_app_model",
+        "title": "默认模型",
+        "value": "gemini-2.5-flash",
+        "value_type": "string",
+        "category": "gemini_info",
+        "description": "gemini-2.5-flash / gemini-2.5-pro",
+        "note": {
+          "key": "gemini_info",
+          "language": "default",
+          "title": "Gemini 配置",
+          "description": "Gemini API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "gemini_app_max_tokens",
+        "title": "最大 Tokens",
+        "value": "4096",
+        "value_type": "number",
+        "category": "gemini_info",
+        "description": "单次请求最大 token 数",
+        "note": {
+          "key": "gemini_info",
+          "language": "default",
+          "title": "Gemini 配置",
+          "description": "Gemini API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "gemini_app_temperature",
+        "title": "温度",
+        "value": "0.7",
+        "value_type": "number",
+        "category": "gemini_info",
+        "description": "采样温度 [0.0 ~ 2.0]",
+        "note": {
+          "key": "gemini_info",
+          "language": "default",
+          "title": "Gemini 配置",
+          "description": "Gemini API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "gemini_app_system_prompt",
+        "title": "System 提示词",
+        "value": "你是一个乐于助人的中文 AI 助手。",
+        "value_type": "string",
+        "category": "gemini_info",
+        "description": "顶层 systemInstruction",
+        "note": {
+          "key": "gemini_info",
+          "language": "default",
+          "title": "Gemini 配置",
+          "description": "Gemini API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_post",
+      "body": {
+        "key": "gemini_app_thinking",
+        "title": "思考模式",
+        "value": "disabled",
+        "value_type": "enum",
+        "category": "gemini_info",
+        "description": "enabled / disabled",
+        "note": {
+          "key": "gemini_info",
+          "language": "default",
+          "title": "Gemini 配置",
+          "description": "Gemini API 相关配置"
+        }
+      },
+      "allow_error": true
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "gemini_app_key",
+        "note": {
+          "key": "gemini_info",
+          "language": "en",
+          "title": "Gemini Info",
+          "description": "Gemini API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "gemini_app_base_url",
+        "note": {
+          "key": "gemini_info",
+          "language": "en",
+          "title": "Gemini Info",
+          "description": "Gemini API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "gemini_app_model",
+        "note": {
+          "key": "gemini_info",
+          "language": "en",
+          "title": "Gemini Info",
+          "description": "Gemini API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "gemini_app_max_tokens",
+        "note": {
+          "key": "gemini_info",
+          "language": "en",
+          "title": "Gemini Info",
+          "description": "Gemini API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "gemini_app_temperature",
+        "note": {
+          "key": "gemini_info",
+          "language": "en",
+          "title": "Gemini Info",
+          "description": "Gemini API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "gemini_app_system_prompt",
+        "note": {
+          "key": "gemini_info",
+          "language": "en",
+          "title": "Gemini Info",
+          "description": "Gemini API settings"
+        }
+      }
+    },
+    {
+      "library": "info_lib",
+      "symbol": "info_update",
+      "body": {
+        "key": "gemini_app_thinking",
+        "note": {
+          "key": "gemini_info",
+          "language": "en",
+          "title": "Gemini Info",
+          "description": "Gemini API settings"
+        }
+      }
+    }
+  ]
+}
