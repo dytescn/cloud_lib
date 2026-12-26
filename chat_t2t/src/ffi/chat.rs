@@ -21,6 +21,7 @@ use crate::utils::supplier::Supplier;
 
 const DEEPSEEK_UUID: &str = "c39f6e4d-042a-4b3e-bc8d-2a7c3336736c";
 const SILICONFLOW_UUID: &str = "c8b1acac-2b36-463b-84f7-c2170d31ab63";
+const LOCAL_AI_UUID: &str = "b3a6f2d1-7c4e-4a8b-9d2f-1e6c5a0b8f34";
 
 fn is_uuid(value: &str) -> bool {
     value.len() == 36 && value.chars().all(|c| c.is_ascii_hexdigit() || c == '-')
@@ -46,6 +47,7 @@ fn resolve_plugin_uuid(settings: &Settings) -> Option<String> {
     match Supplier::from_exact_code(code) {
         Some(Supplier::Deepseek) => Some(DEEPSEEK_UUID.to_string()),
         Some(Supplier::SiliconFlow) => Some(SILICONFLOW_UUID.to_string()),
+        Some(Supplier::LocalAi) => Some(LOCAL_AI_UUID.to_string()),
         None => None,
     }
 }

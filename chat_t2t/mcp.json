@@ -1,0 +1,91 @@
+{
+  "tools": [
+    {
+      "name": "chat_t2t",
+      "ffi_symbol": "chat_t2t",
+      "title": "统一云端大模型调用（T2T）",
+      "description": "按 setting.ai_supplier 选择云端插件，并将请求原样转发给其 post_chat；返回插件响应（code / msg / data）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "description": "供应商标识（可选；配置 ai_supplier 时优先使用配置）"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "单轮输入；messages 为空时作为 user 消息"
+          },
+          "messages": {
+            "type": "array",
+            "description": "多轮消息：{role, content}；非空时优先于 prompt",
+            "items": {
+              "type": "object"
+            }
+          },
+          "system": {
+            "type": "string",
+            "description": "请求级 system；未传时使用插件配置的系统提示词"
+          },
+          "model": {
+            "type": "string",
+            "description": "覆盖插件配置中的模型"
+          },
+          "max_tokens": {
+            "type": "number",
+            "description": "覆盖插件配置中的最大 token 数"
+          },
+          "temperature": {
+            "type": "number",
+            "description": "采样温度"
+          },
+          "thinking": {
+            "description": "思考模式配置（对象或字符串，因插件而异）"
+          },
+          "reasoning_effort": {
+            "type": "string",
+            "description": "推理强度，如 high / max"
+          },
+          "session_id": {
+            "type": "string",
+            "description": "业务会话标识；仅回显"
+          },
+          "top_p": {
+            "type": "number",
+            "description": "核采样参数"
+          },
+          "top_k": {
+            "type": "integer",
+            "description": "top-k 采样参数"
+          }
+        },
+        "additionalProperties": true
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "插件返回的数据（content / id / model / stop_reason / usage / supplier / session_id 等）"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "uuid": "a27707a7-8287-4a9e-bc45-447d8b466654:chat_t2t"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "volcengine",
   "uuid": "70ffc310-9add-4ad7-a409-eaccbfaa692e",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "volcengine api",
   "keywords": [
     "volcengine",
@@ -18,17 +18,30 @@
     "info_lib": "0.1.4"
   },
   "platform-exports": {
-    "windows": {
+    "windows_x64": {
       "./target/release/volcengine.dll": "volcengine.dll",
-      "./setup.json": "setup.json"
+      "./setup.json": "setup.json",
+      "./mcp.json": "mcp.json"
     },
-    "linux": {
+    "linux_x64": {
       "./target/release/libvolcengine.so": "libvolcengine.so",
-      "./setup.json": "setup.json"
+      "./setup.json": "setup.json",
+      "./mcp.json": "mcp.json"
     },
-    "macos": {
+    "linux_arm64": {
+      "./target/release/libvolcengine.so": "libvolcengine.alib",
+      "./setup.json": "setup.json",
+      "./mcp.json": "mcp.json"
+    },
+    "macos_x64": {
       "./target/release/libvolcengine.dylib": "libvolcengine.dylib",
-      "./setup.json": "setup.json"
+      "./setup.json": "setup.json",
+      "./mcp.json": "mcp.json"
+    },
+    "macos_arm64": {
+      "./target/release/libvolcengine.dylib": "libvolcengine.dylib",
+      "./setup.json": "setup.json",
+      "./mcp.json": "mcp.json"
     }
   },
   "init": [

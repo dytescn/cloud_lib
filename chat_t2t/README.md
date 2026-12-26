@@ -84,6 +84,7 @@ int chat_t2t(const char *json_in, char *json_out);
 | --- | --- |
 | `deepseek` | `c39f6e4d-042a-4b3e-bc8d-2a7c3336736c` |
 | `siliconflow_t2t` | `c8b1acac-2b36-463b-84f7-c2170d31ab63` |
+| `local_ai` | `b3a6f2d1-7c4e-4a8b-9d2f-1e6c5a0b8f34` |
 
 `chat_t2t` 只读取 `ai_supplier`：未设置（或为空）时返回 `500202`，不做默认回退。
 各插件自己的配置（API Key、模型等）由插件包各自的 `setup.json` 维护。

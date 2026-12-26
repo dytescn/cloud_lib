@@ -7,6 +7,7 @@ use crate::utils::setting::Settings;
 pub enum Supplier {
     Deepseek,
     SiliconFlow,
+    LocalAi,
 }
 
 impl Supplier {
@@ -17,6 +18,7 @@ impl Supplier {
         match code {
             "deepseek" => Some(Supplier::Deepseek),
             "siliconflow_t2t" | "siliconflow" => Some(Supplier::SiliconFlow),
+            "local_ai" | "localai" => Some(Supplier::LocalAi),
             _ => None,
         }
     }
@@ -33,6 +35,7 @@ impl Supplier {
         match self {
             Supplier::Deepseek => "deepseek",
             Supplier::SiliconFlow => "siliconflow_t2t",
+            Supplier::LocalAi => "local_ai",
         }
     }
 
@@ -40,6 +43,7 @@ impl Supplier {
         match self {
             Supplier::Deepseek => "deepseek_app_key",
             Supplier::SiliconFlow => "silicon_app_key",
+            Supplier::LocalAi => "local_ai_app_key",
         }
     }
 
@@ -47,6 +51,7 @@ impl Supplier {
         match self {
             Supplier::Deepseek => "deepseek_app_system_prompt",
             Supplier::SiliconFlow => "silicon_app_system_prompt",
+            Supplier::LocalAi => "local_ai_app_system_prompt",
         }
     }
 
@@ -54,6 +59,7 @@ impl Supplier {
         match self {
             Supplier::Deepseek => "deepseek-flash",
             Supplier::SiliconFlow => "Qwen/Qwen2.5-7B-Instruct",
+            Supplier::LocalAi => "qwen2.5-coder-7b",
         }
     }
 
@@ -61,6 +67,7 @@ impl Supplier {
         match self {
             Supplier::Deepseek => "https://api.deepseek.com/anthropic",
             Supplier::SiliconFlow => "https://api.siliconflow.cn/v1",
+            Supplier::LocalAi => "http://192.168.1.96:8080/v1",
         }
     }
 
@@ -92,6 +99,10 @@ mod tests {
         assert_eq!(
             Supplier::from_exact_code("libsiliconflow_t2t"),
             Some(Supplier::SiliconFlow)
+        );
+        assert_eq!(
+            Supplier::from_exact_code("local_ai"),
+            Some(Supplier::LocalAi)
         );
         assert_eq!(Supplier::from_exact_code("openai"), None);
     }

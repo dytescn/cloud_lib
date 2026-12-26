@@ -1,0 +1,79 @@
+{
+  "tools": [
+    {
+      "name": "chat",
+      "ffi_symbol": "post_chat",
+      "title": "火山引擎云端文本对话",
+      "description": "火山引擎 文本对话插件：通过 post_chat 调用模型，messages 非空时优先于 prompt，返回 content / id / model / stop_reason / usage / session_id 等字段。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "单轮输入；messages 为空时作为 user 消息"
+          },
+          "messages": {
+            "type": "array",
+            "description": "多轮消息：{role, content}；非空时优先于 prompt",
+            "items": {
+              "type": "object"
+            }
+          },
+          "system": {
+            "type": "string",
+            "description": "请求级 system；未传时使用插件配置的系统提示词"
+          },
+          "model": {
+            "type": "string",
+            "description": "覆盖插件配置中的模型"
+          },
+          "max_tokens": {
+            "type": "number",
+            "description": "覆盖插件配置中的最大 token 数"
+          },
+          "temperature": {
+            "type": "number",
+            "description": "采样温度"
+          },
+          "thinking": {
+            "description": "思考模式配置（对象或字符串，因插件而异）"
+          },
+          "reasoning_effort": {
+            "type": "string",
+            "description": "推理强度，如 high / max"
+          },
+          "session_id": {
+            "type": "string",
+            "description": "业务会话标识；仅回显"
+          }
+        },
+        "additionalProperties": true
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "模型回复数据（content / id / model / stop_reason / usage / session_id）"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "uuid": "70ffc310-9add-4ad7-a409-eaccbfaa692e:chat"
+    }
+  ]
+}

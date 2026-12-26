@@ -1,36 +1,49 @@
 {
-  "name": "deepseek",
-  "uuid": "c39f6e4d-042a-4b3e-bc8d-2a7c3336736c",
-  "version": "1.0.6",
-  "description": "deepseek api",
-  "keywords": [
-    "deepseek api",
-    "deepseek"
-  ],
   "author": "funxdata",
-  "type": "plugins",
-  "plugins_type": "sys_plugins",
-  "target": "common",
-  "use_ai": 0,
   "dependencies-sys": {
     "database": "1.0.6",
     "info_lib": "0.1.4"
   },
-  "platform-exports": {
-    "windows": {
-      "./target/release/deepseek.dll": "deepseek.dll",
-      "./setup.json": "setup.json"
-    },
-    "linux": {
-      "./target/release/libdeepseek.so": "libdeepseek.so",
-      "./setup.json": "setup.json"
-    },
-    "macos": {
-      "./target/release/libdeepseek.dylib": "libdeepseek.dylib",
-      "./setup.json": "setup.json"
-    }
-  },
+  "description": "deepseek api",
   "init": [
     "./setup.json"
-  ]
+  ],
+  "keywords": [
+    "deepseek api",
+    "deepseek"
+  ],
+  "name": "deepseek",
+  "platform-exports": {
+    "windows_x64": {
+      "./mcp.json": "mcp.json",
+      "./setup.json": "setup.json",
+      "./target/release/deepseek.dll": "deepseek.dll"
+    },
+    "linux_x64": {
+      "./mcp.json": "mcp.json",
+      "./setup.json": "setup.json",
+      "./target/release/libdeepseek.so": "libdeepseek.so"
+    },
+    "linux_arm64": {
+      "./mcp.json": "mcp.json",
+      "./setup.json": "setup.json",
+      "./target/release/libdeepseek.so": "libdeepseek.alib"
+    },
+    "macos_x64": {
+      "./mcp.json": "mcp.json",
+      "./setup.json": "setup.json",
+      "./target/release/libdeepseek.dylib": "libdeepseek.dylib"
+    },
+    "macos_arm64": {
+      "./mcp.json": "mcp.json",
+      "./setup.json": "setup.json",
+      "./target/release/libdeepseek.dylib": "libdeepseek.dylib"
+    }
+  },
+  "plugins_type": "sys_plugins",
+  "target": "common",
+  "type": "plugins",
+  "use_ai": 0,
+  "uuid": "c39f6e4d-042a-4b3e-bc8d-2a7c3336736c",
+  "version": "1.0.8"
 }

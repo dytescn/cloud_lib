@@ -1,8 +1,14 @@
 {
-  "name": "cloud_lib",
-  "uuid": "a27707a7-8287-4a9e-bc45-447d8b466654",
-  "version": "1.0.9",
+  "author": "funxdata",
+  "dependencies-sys": {
+    "database": "1.0.6",
+    "info_lib": "0.1.4",
+    "plugin_lib": "1.1.0"
+  },
   "description": "cloud LLM providers for Piksel (DeepSeek / SiliconFlow)",
+  "init": [
+    "./setup.json"
+  ],
   "keywords": [
     "cloud",
     "llm",
@@ -10,31 +16,38 @@
     "deepseek",
     "siliconflow"
   ],
-  "author": "funxdata",
-  "type": "plugins",
-  "plugins_type": "sys_plugins",
-  "target": "common",
-  "use_ai": 0,
-  "dependencies-sys": {
-    "database": "1.0.6",
-    "info_lib": "0.1.4",
-    "plugin_lib": "1.1.0"
-  },
+  "name": "cloud_lib",
   "platform-exports": {
-    "windows": {
-      "./target/release/cloud_lib.dll": "cloud_lib.dll",
-      "./setup.json": "setup.json"
+    "windows_x64": {
+      "./mcp.json": "mcp.json",
+      "./setup.json": "setup.json",
+      "./target/release/cloud_lib.dll": "cloud_lib.dll"
     },
-    "linux": {
-      "./target/release/libcloud_lib.so": "libcloud_lib.so",
-      "./setup.json": "setup.json"
+    "linux_x64": {
+      "./mcp.json": "mcp.json",
+      "./setup.json": "setup.json",
+      "./target/release/libcloud_lib.so": "libcloud_lib.so"
     },
-    "macos": {
-      "./target/release/libcloud_lib.dylib": "libcloud_lib.dylib",
-      "./setup.json": "setup.json"
+    "linux_arm64": {
+      "./mcp.json": "mcp.json",
+      "./setup.json": "setup.json",
+      "./target/release/libcloud_lib.so": "libcloud_lib.alib"
+    },
+    "macos_x64": {
+      "./mcp.json": "mcp.json",
+      "./setup.json": "setup.json",
+      "./target/release/libcloud_lib.dylib": "libcloud_lib.dylib"
+    },
+    "macos_arm64": {
+      "./mcp.json": "mcp.json",
+      "./setup.json": "setup.json",
+      "./target/release/libcloud_lib.dylib": "libcloud_lib.dylib"
     }
   },
-  "init": [
-    "./setup.json"
-  ]
+  "plugins_type": "sys_plugins",
+  "target": "common",
+  "type": "plugins",
+  "use_ai": 0,
+  "uuid": "a27707a7-8287-4a9e-bc45-447d8b466654",
+  "version": "1.0.12"
 }
